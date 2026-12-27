@@ -16,6 +16,12 @@ ctest --test-dir build -C Release --output-on-failure
 
 [Button.cpp](../../examples/Button.cpp) creates a Play button, simulates a click and prints the draw count and click event. Run `build/Release/Button.exe` with Visual Studio or `./build/Button` with a single-configuration generator.
 
+## Continuous integration
+
+[GitHub Actions](https://github.com/Ben-Scr/Funke.UI/actions/workflows/ci.yml) builds the standalone library and runs CTest on Windows, Linux and macOS for every push and pull request. The jobs run independently so a failure on one platform still leaves results for the others.
+
+The button example checks input and draw commands. The document and control kit suites cover layout, editing, accessibility data and widget behavior, including 64-bit widget IDs and UTF-8 keyboard offsets. The engine renderer, native accessibility adapters and C# bridge require a matching Funke workspace and are outside this workflow.
+
 ## Use it in your C++ project
 
 Put this repository in `external/Funke.UI` and link the library to your target.

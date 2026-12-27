@@ -1171,6 +1171,43 @@ static void DragAndSemanticsTests() {
 	assert(tree.GetDrag().Target == 4 && tree.Touch(5, Contact::Cancel, 250, 20) && !tree.GetDrag().Source);
 }
 
+// Windows uses 32-bit long even on x64. Keep IDs distinct when their low 32 bits match.
+static void WideKeyTests() {
+	constexpr Key low = 7, high = (Key{1} << 40) | low;
+	Document doc;
+	WidgetTree tree;
+	tree.Add({ .Id = low, .Type = Kind::TextField, .Height = 32 }, "first");
+	tree.Add({ .Id = high, .Type = Kind::TextField, .Height = 32, .Y = 40 }, "second");
+	assert(tree.Submit(doc));
+	doc.Layout(240, 80);
+	assert(doc.HitTest(10, 10) == low && doc.HitTest(10, 50) == high);
+	assert(doc.SetFocus(high) && doc.Focused() == high);
+	assert(doc.Edit(EditAction::SelectAll) && doc.Edit(EditAction::Insert, "edited"));
+	std::string_view text;
+	assert(doc.GetText(low, text) && text == "first");
+	assert(doc.GetText(high, text) && text == "edited");
+}
+
+// Keyboard offsets count UTF-8 bytes even when the host uses UTF-16 or UTF-32.
+static void KeyboardOffsetTests() {
+	Document doc;
+	WidgetTree tree;
+	tree.Add({ .Id = 1, .Type = Kind::TextField });
+	assert(tree.Submit(doc));
+	doc.Layout(240, 40);
+	assert(doc.SetFocus(1));
+	constexpr std::string_view text = "A🌍é";
+	static_assert(text.size() == 7);
+	assert(doc.ApplyKeyboardEdit({ text, 5, 5 }));
+	assert(!doc.ApplyKeyboardEdit({ text, 3, 3 }));
+	KeyboardState state;
+	assert(doc.GetKeyboardState(state) && state.Text == text && state.Caret == 5 && state.Anchor == 5);
+	assert(doc.Edit(EditAction::Backspace));
+	assert(doc.GetKeyboardState(state) && state.Text == "Aé" && state.Caret == 1);
+	assert(doc.Edit(EditAction::Undo));
+	assert(doc.GetKeyboardState(state) && state.Text == text && state.Caret == 5);
+}
+
 static void CompositionTests() {
 	for (uint32_t mode : { 0u, uint32_t(Multiline) }) {
 		Document tree;
@@ -3797,6 +3834,8 @@ int main() {
 	TitleBarButtonTests();
 	DropdownIndicatorTests();
 	DragAndSemanticsTests();
+	WideKeyTests();
+	KeyboardOffsetTests();
 	CompositionTests();
 	ShapeTests();
 	TransitionTests();
