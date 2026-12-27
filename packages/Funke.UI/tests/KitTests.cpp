@@ -1,5 +1,6 @@
 // Headless tests of the C++ control kit: each control is built into a Document and driven with pointer and key input.
 #include "FunkeUIKit.hpp"
+#include <algorithm>
 #include <limits>
 #include <cmath>
 #include <cstdio>
