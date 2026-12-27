@@ -41,4 +41,4 @@ To preview a custom control, add a named entry to [Samples.hpp](../../scripts/de
 
 ## Native tests
 
-Use the [standalone CMake build](../../README.md#build-the-standalone-library) to run the document and control kit tests with assertions enabled. The [native performance benchmarks](tests/NativePerformance.md) also need the engine workspace.
+Use the [standalone CMake build](../../Github-Docs/Documentation/Getting-Started.md#build-the-standalone-library) to run the document and control kit tests with assertions enabled. The [native performance benchmarks](tests/NativePerformance.md) also need the engine workspace.
